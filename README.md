@@ -44,6 +44,12 @@ Click **Open Dashboard** in the Maps overlay. It shows all captured leads
 in a searchable table, live-updates while you scrape, and contains the
 export buttons.
 
+### Table
+
+Click any column header to sort the table by that column; click it again to
+reverse the order. Numeric columns (rating, reviews, latitude, longitude)
+sort by value, and rows with an empty cell always sort to the bottom.
+
 ### Filter Builder
 
 Click **Open Dashboard**. Under the header sits the **Filter Builder**

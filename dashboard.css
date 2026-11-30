@@ -114,6 +114,11 @@ header h1 { margin: 0; font-size: 18px; }
   font-weight: 600;
 }
 
+#leads-table thead th.sortable { cursor: pointer; user-select: none; }
+#leads-table thead th.sortable:hover { background: var(--row-hover); }
+#leads-table thead th.sorted { color: var(--blue); }
+#leads-table thead th .sort-ind { margin-left: 5px; font-size: 10px; }
+
 #leads-table td {
   padding: 6px 10px;
   border-bottom: 1px solid var(--border);

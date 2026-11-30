@@ -45,6 +45,8 @@ const EXAMPLE_STATE = {
 
 let allLeads = [];
 let activeFilter = null;
+let sortCol = null; // column key currently sorted, or null
+let sortDir = 'asc'; // 'asc' | 'desc'
 
 // ------------------------------------------------------------------
 // Load + live refresh
@@ -186,8 +188,46 @@ function filteredRows() {
   );
 }
 
+/** Sort a copy of the rows by the active column; blank values always sink. */
+function sortedRows(rows) {
+  if (!sortCol) return rows;
+  const dir = sortDir === 'desc' ? -1 : 1;
+  return rows.slice().sort((a, b) => {
+    const va = a[sortCol];
+    const vb = b[sortCol];
+    const ba = va == null || String(va).trim() === '';
+    const bb = vb == null || String(vb).trim() === '';
+    if (ba && bb) return 0;
+    if (ba) return 1;
+    if (bb) return -1;
+    return dir * compareValues(va, vb);
+  });
+}
+
+/** Numeric when both sides are plain numbers; otherwise natural text order. */
+function compareValues(a, b) {
+  const sa = String(a);
+  const sb = String(b);
+  const na = Number(sa);
+  const nb = Number(sb);
+  if (!Number.isNaN(na) && !Number.isNaN(nb) && sa.length <= 15 && sb.length <= 15) {
+    return na - nb;
+  }
+  return sa.localeCompare(sb, undefined, { numeric: true, sensitivity: 'base' });
+}
+
+function toggleSort(col) {
+  if (sortCol === col) {
+    sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+  } else {
+    sortCol = col;
+    sortDir = 'asc';
+  }
+  render();
+}
+
 function render() {
-  const rows = filteredRows();
+  const rows = sortedRows(filteredRows());
   const cols = collectColumns(allLeads);
 
   const head = document.getElementById('table-head');
@@ -197,6 +237,17 @@ function render() {
     const th = document.createElement('th');
     th.textContent =
       c === 'cid' ? 'CID' : c.replace(/([A-Z])/g, ' $1').replace(/^./, (s) => s.toUpperCase());
+    th.classList.add('sortable');
+    th.title = 'Click to sort';
+    if (sortCol === c) {
+      th.classList.add('sorted');
+      th.setAttribute('aria-sort', sortDir === 'desc' ? 'descending' : 'ascending');
+      const ind = document.createElement('span');
+      ind.className = 'sort-ind';
+      ind.textContent = sortDir === 'desc' ? '▼' : '▲';
+      th.appendChild(ind);
+    }
+    th.addEventListener('click', () => toggleSort(c));
     hr.appendChild(th);
   }
   const actionsTh = document.createElement('th');
