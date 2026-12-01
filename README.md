@@ -50,6 +50,11 @@ Click any column header to sort the table by that column; click it again to
 reverse the order. Numeric columns (rating, reviews, latitude, longitude)
 sort by value, and rows with an empty cell always sort to the bottom.
 
+Long lists are split into pages — use **Prev** / **Next** under the table and
+choose how many rows to show (25 / 50 / 100 / 250). Changing the search or
+filter returns to the first page. Exports always include every filtered row,
+not just the page you are viewing.
+
 ### Filter Builder
 
 Click **Open Dashboard**. Under the header sits the **Filter Builder**

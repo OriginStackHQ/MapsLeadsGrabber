@@ -139,6 +139,42 @@ header h1 { margin: 0; font-size: 18px; }
   color: var(--muted);
 }
 
+/* --- pager --- */
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.pager button {
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pager button:hover:not(:disabled) { background: var(--hover-bg); }
+.pager button:disabled { opacity: 0.5; cursor: default; }
+.pager #page-info { font-weight: 600; color: var(--text); }
+
+.page-size { margin-left: auto; display: flex; align-items: center; gap: 5px; }
+.page-size select {
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+}
+
 /* --- JSON filter bar --- */
 .filterbar {
   margin: 14px 20px 0;

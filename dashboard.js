@@ -47,6 +47,8 @@ let allLeads = [];
 let activeFilter = null;
 let sortCol = null; // column key currently sorted, or null
 let sortDir = 'asc'; // 'asc' | 'desc'
+let pageSize = 50; // rows per page
+let page = 1; // current page (1-based)
 
 // ------------------------------------------------------------------
 // Load + live refresh
@@ -116,6 +118,7 @@ function applyFilter() {
     /* ignore */
   }
   setFilterStatus(active ? 'Filter applied.' : 'No filter - showing all rows.', 'ok');
+  page = 1;
   render();
 }
 
@@ -223,11 +226,12 @@ function toggleSort(col) {
     sortCol = col;
     sortDir = 'asc';
   }
+  page = 1;
   render();
 }
 
 function render() {
-  const rows = sortedRows(filteredRows());
+  const all = sortedRows(filteredRows());
   const cols = collectColumns(allLeads);
 
   const head = document.getElementById('table-head');
@@ -255,6 +259,13 @@ function render() {
   hr.appendChild(actionsTh);
   head.appendChild(hr);
 
+  const total = all.length;
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  if (page > totalPages) page = totalPages;
+  if (page < 1) page = 1;
+  const start = (page - 1) * pageSize;
+  const rows = all.slice(start, start + pageSize);
+
   const body = document.getElementById('table-body');
   body.innerHTML = '';
   for (const r of rows) {
@@ -278,9 +289,14 @@ function render() {
 
   const empty = document.getElementById('empty');
   document.getElementById('summary').textContent = allLeads.length
-    ? `Leads: ${rows.length} shown (of ${allLeads.length})`
+    ? `Leads: ${total} shown (of ${allLeads.length})`
     : 'Leads: 0';
   empty.hidden = !!allLeads.length;
+
+  document.getElementById('pager').hidden = total <= pageSize;
+  document.getElementById('page-info').textContent = `Page ${page} of ${totalPages}`;
+  document.getElementById('page-prev').disabled = page <= 1;
+  document.getElementById('page-next').disabled = page >= totalPages;
 }
 
 // ------------------------------------------------------------------
@@ -333,7 +349,26 @@ function makeSheet(rows, cols) {
 // Action buttons
 // ------------------------------------------------------------------
 function bindActions() {
-  document.getElementById('search').addEventListener('input', render);
+  document.getElementById('search').addEventListener('input', () => {
+    page = 1;
+    render();
+  });
+
+  document.getElementById('page-prev').addEventListener('click', () => {
+    if (page > 1) {
+      page--;
+      render();
+    }
+  });
+  document.getElementById('page-next').addEventListener('click', () => {
+    page++;
+    render();
+  });
+  document.getElementById('page-size').addEventListener('change', (e) => {
+    pageSize = parseInt(e.target.value, 10) || 50;
+    page = 1;
+    render();
+  });
 
   document.getElementById('example-filter').addEventListener('click', loadExample);
   document.getElementById('clear-filter').addEventListener('click', clearFilter);

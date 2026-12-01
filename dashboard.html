@@ -59,6 +59,22 @@
       <thead id="table-head"></thead>
       <tbody id="table-body"></tbody>
     </table>
+
+    <div id="pager" class="pager" hidden>
+      <button id="page-prev" type="button">Prev</button>
+      <span id="page-info">Page 1 of 1</span>
+      <button id="page-next" type="button">Next</button>
+      <label class="page-size">
+        Rows
+        <select id="page-size">
+          <option value="25">25</option>
+          <option value="50" selected>50</option>
+          <option value="100">100</option>
+          <option value="250">250</option>
+        </select>
+      </label>
+    </div>
+
     <p id="empty" class="empty" hidden>
       No leads match.<br />
       Open a Google Maps search, press <b>Start Auto Extract</b>, then come back here.
