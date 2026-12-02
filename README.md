@@ -55,6 +55,10 @@ choose how many rows to show (25 / 50 / 100 / 250). Changing the search or
 filter returns to the first page. Exports always include every filtered row,
 not just the page you are viewing.
 
+Use the **Columns** menu above the table to show or hide any column (at least
+one column always stays visible). Exports still include every column,
+regardless of what the table is currently showing.
+
 ### Filter Builder
 
 Click **Open Dashboard**. Under the header sits the **Filter Builder**

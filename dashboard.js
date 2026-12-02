@@ -49,6 +49,7 @@ let sortCol = null; // column key currently sorted, or null
 let sortDir = 'asc'; // 'asc' | 'desc'
 let pageSize = 50; // rows per page
 let page = 1; // current page (1-based)
+const hiddenCols = new Set(); // column keys hidden via the column chooser
 
 // ------------------------------------------------------------------
 // Load + live refresh
@@ -181,6 +182,52 @@ function collectColumns(rows) {
   return cols.length ? cols : PREFERRED_FIELDS;
 }
 
+/** Human-friendly header label for a column key. */
+function colLabel(c) {
+  return c === 'cid' ? 'CID' : c.replace(/([A-Z])/g, ' $1').replace(/^./, (s) => s.toUpperCase());
+}
+
+/** Fill the Columns dropdown with a checkbox per column. */
+function renderColumnList(cols) {
+  const list = document.getElementById('column-list');
+  list.innerHTML = '';
+  for (const c of cols) {
+    const item = document.createElement('label');
+    item.className = 'column-item';
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = !hiddenCols.has(c);
+    cb.addEventListener('change', () => toggleColumn(c, cb.checked));
+    const span = document.createElement('span');
+    span.textContent = colLabel(c);
+    item.appendChild(cb);
+    item.appendChild(span);
+    list.appendChild(item);
+  }
+  const reset = document.createElement('button');
+  reset.type = 'button';
+  reset.id = 'columns-show-all';
+  reset.className = 'column-reset';
+  reset.textContent = 'Show all';
+  reset.addEventListener('click', () => {
+    hiddenCols.clear();
+    render();
+  });
+  list.appendChild(reset);
+}
+
+/** Toggle a column's visibility, always keeping at least one column shown. */
+function toggleColumn(col, visible) {
+  if (visible) {
+    hiddenCols.delete(col);
+  } else {
+    const remaining = collectColumns(allLeads).filter((c) => c !== col && !hiddenCols.has(c));
+    if (!remaining.length) return;
+    hiddenCols.add(col);
+  }
+  render();
+}
+
 function filteredRows() {
   let rows = allLeads;
   if (activeFilter) rows = filterData(rows, activeFilter);
@@ -233,14 +280,15 @@ function toggleSort(col) {
 function render() {
   const all = sortedRows(filteredRows());
   const cols = collectColumns(allLeads);
+  const visibleCols = cols.filter((c) => !hiddenCols.has(c));
+  const shown = visibleCols.length ? visibleCols : cols;
 
   const head = document.getElementById('table-head');
   head.innerHTML = '';
   const hr = document.createElement('tr');
-  for (const c of cols) {
+  for (const c of shown) {
     const th = document.createElement('th');
-    th.textContent =
-      c === 'cid' ? 'CID' : c.replace(/([A-Z])/g, ' $1').replace(/^./, (s) => s.toUpperCase());
+    th.textContent = colLabel(c);
     th.classList.add('sortable');
     th.title = 'Click to sort';
     if (sortCol === c) {
@@ -259,6 +307,8 @@ function render() {
   hr.appendChild(actionsTh);
   head.appendChild(hr);
 
+  renderColumnList(cols);
+
   const total = all.length;
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   if (page > totalPages) page = totalPages;
@@ -270,7 +320,7 @@ function render() {
   body.innerHTML = '';
   for (const r of rows) {
     const tr = document.createElement('tr');
-    for (const c of cols) {
+    for (const c of shown) {
       const td = document.createElement('td');
       td.textContent = r[c] == null ? '' : String(r[c]);
       tr.appendChild(td);
