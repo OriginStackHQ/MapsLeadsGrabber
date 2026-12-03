@@ -5,6 +5,7 @@
   <meta charset="utf-8" />
   <title>Maps Lead Grabber - Dashboard</title>
   <link rel="icon" href="icons/icon48.png" />
+  <script src="theme.js"></script>
   <link href="dashboard.css" rel="stylesheet" />
   <script src="filterEngine.js"></script>
   <script src="filterBuilder.js"></script>
@@ -19,9 +20,14 @@
       <p class="sub" id="summary">Leads: 0</p>
     </div>
     <div class="actions">
+      <select id="theme" class="theme-select" title="Theme" aria-label="Theme">
+        <option value="auto">Auto</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select>
       <button id="export-csv" class="primary">Export CSV</button>
       <button id="export-xlsx" class="green">Export Excel (.xlsx)</button>
-      <button id="export-json">Export JSON</button>
+      <button id="export-json" class="amber">Export JSON</button>
       <button id="clear" class="danger">Clear All</button>
     </div>
   </header>

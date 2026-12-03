@@ -24,6 +24,7 @@ const PREFERRED_FIELDS = [
   'hours',
 ];
 const FILTER_KEY = 'mapsLeadGrabber.filter';
+const THEME_KEY = 'mapsLeadGrabber.theme';
 
 const { OPS, validateFilter, filterData } = window.FilterEngine;
 const Builder = window.FilterBuilder;
@@ -74,7 +75,64 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   bindActions();
+  initTheme();
 });
+
+/** Add/remove the explicit theme override and sync the switcher. */
+function applyTheme(mode) {
+  const root = document.documentElement;
+  if (mode === 'light' || mode === 'dark') {
+    root.setAttribute('data-theme', mode);
+  } else {
+    root.removeAttribute('data-theme');
+  }
+  const sel = document.getElementById('theme');
+  if (sel && sel.value !== mode) sel.value = mode;
+}
+
+/** Read the saved choice (auto by default) and apply it. */
+function initTheme() {
+  let cached = 'auto';
+  try {
+    cached = localStorage.getItem(THEME_KEY) || 'auto';
+  } catch (e) {
+    /* ignore */
+  }
+  applyTheme(cached);
+  // chrome.storage holds the value the Maps overlay reads. If it exists it
+  // wins; otherwise seed it from the local cache.
+  try {
+    chrome.storage.local.get('theme', (res) => {
+      const shared = res && res.theme;
+      if (shared) {
+        applyTheme(shared);
+        try {
+          localStorage.setItem(THEME_KEY, shared);
+        } catch (e) {
+          /* ignore */
+        }
+      } else {
+        chrome.storage.local.set({ theme: cached });
+      }
+    });
+  } catch (e) {
+    /* ignore */
+  }
+}
+
+/** Persist the choice for this page and for the Maps overlay. */
+function saveTheme(mode) {
+  try {
+    localStorage.setItem(THEME_KEY, mode);
+  } catch (e) {
+    /* ignore */
+  }
+  try {
+    chrome.storage.local.set({ theme: mode });
+  } catch (e) {
+    /* ignore */
+  }
+}
 
 function loadSaved() {
   let saved = null;
@@ -399,6 +457,12 @@ function makeSheet(rows, cols) {
 // Action buttons
 // ------------------------------------------------------------------
 function bindActions() {
+  const themeSel = document.getElementById('theme');
+  themeSel.addEventListener('change', () => {
+    applyTheme(themeSel.value);
+    saveTheme(themeSel.value);
+  });
+
   document.getElementById('search').addEventListener('input', () => {
     page = 1;
     render();

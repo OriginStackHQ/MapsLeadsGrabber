@@ -117,7 +117,7 @@
       width: 190px; user-select: none;
     }
     @media (prefers-color-scheme: dark) {
-      #mlg-panel {
+      #mlg-panel:not([data-theme="light"]):not([data-theme="dark"]) {
         --p-bg: #202124;
         --p-text: #e8eaed;
         --p-muted: #9aa0a6;
@@ -131,6 +131,20 @@
         --p-on-accent-strong: #202124;
       }
     }
+    #mlg-panel[data-theme="dark"] {
+      --p-bg: #202124;
+      --p-text: #e8eaed;
+      --p-muted: #9aa0a6;
+      --p-title: #8ab4f8;
+      --p-border: #3c4043;
+      --p-shadow: rgba(0, 0, 0, 0.45);
+      --p-green: #1e8e3e;
+      --p-red: #e25444;
+      --p-amber: #fbbc04;
+      --p-on-accent: #ffffff;
+      --p-on-accent-strong: #202124;
+    }
+    #mlg-panel[data-theme="light"] { color-scheme: light; }
     #mlg-panel h3 { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--p-title); }
     #mlg-panel .mlg-status { margin: 0 0 8px; color: var(--p-muted); font-size: 12px; }
     #mlg-panel button {
@@ -152,6 +166,17 @@
     #mlg-hint { margin: 8px 0 0; font-size: 10px; color: var(--p-muted); }
   `;
 
+  // Theme comes from the dashboard's selector and is shared via chrome.storage.
+  let panelTheme = 'auto';
+
+  function applyPanelTheme(mode) {
+    panelTheme = mode === 'light' || mode === 'dark' ? mode : 'auto';
+    const panel = document.getElementById('mlg-panel');
+    if (!panel) return;
+    if (panelTheme === 'auto') panel.removeAttribute('data-theme');
+    else panel.setAttribute('data-theme', panelTheme);
+  }
+
   function buildUI() {
     if (document.getElementById('mlg-panel')) return;
 
@@ -171,6 +196,8 @@
       <p id="mlg-hint">Export CSV / Excel / JSON from the Dashboard.</p>
     `;
     document.body.appendChild(panel);
+
+    applyPanelTheme(panelTheme);
 
     document.getElementById('mlg-start').addEventListener('click', onStartClick);
     document.getElementById('mlg-dash').addEventListener('click', () => {
@@ -286,6 +313,12 @@
   // ---------------------------------------------------------------
   // 5. Boot
   // ---------------------------------------------------------------
+  // Keep the overlay in step with the dashboard's theme selector.
+  chrome.storage.local.get('theme', (res) => applyPanelTheme(res && res.theme));
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === 'local' && changes.theme) applyPanelTheme(changes.theme.newValue);
+  });
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', buildUI);
   } else {

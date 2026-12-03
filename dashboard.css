@@ -8,6 +8,12 @@
   --blue: #1a73e8;
   --green: #188038;
   --red: #d93025;
+  /* solid button colours - matched to the Maps overlay popup (content.js) */
+  --btn-blue: #4167b2;   /* popup "Clear" */
+  --btn-green: #188038;  /* popup "Start Auto Extract" */
+  --btn-amber: #f9ab00;  /* popup "Open Dashboard" */
+  --btn-red: #d93025;    /* popup "Stop" */
+  --on-btn: #ffffff;     /* text on the solid button colours */
   --on-accent: #ffffff;      /* text on colored buttons */
   --hover-bg: #eef1f4;       /* neutral button hover */
   --blue-soft: #f4f8fd;      /* nested group bg + dashed add-button hover */
@@ -18,7 +24,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]):not([data-theme="dark"]) {
     --bg: #0d1117;
     --panel: #161b22;
     --text: #e6edf3;
@@ -27,6 +33,10 @@
     --blue: #8ab4f8;
     --green: #81c995;
     --red: #f28b82;
+    --btn-blue: #4167b2;
+    --btn-green: #1e8e3e;
+    --btn-amber: #fbbc04;
+    --btn-red: #e25444;
     --on-accent: #0d1117;
     --hover-bg: #21262d;
     --blue-soft: #1d2735;
@@ -36,6 +46,33 @@
     --row-hover: #1e2a3a;
   }
 }
+
+/* Explicit Dark choice overrides the OS preference. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0d1117;
+  --panel: #161b22;
+  --text: #e6edf3;
+  --muted: #9aa4ae;
+  --border: #30363d;
+  --blue: #8ab4f8;
+  --green: #81c995;
+  --red: #f28b82;
+  --btn-blue: #4167b2;
+  --btn-green: #1e8e3e;
+  --btn-amber: #fbbc04;
+  --btn-red: #e25444;
+  --on-accent: #0d1117;
+  --hover-bg: #21262d;
+  --blue-soft: #1d2735;
+  --red-soft: rgba(242, 139, 130, 0.16);
+  --table-head: #1c2128;
+  --row-alt: #11161d;
+  --row-hover: #1e2a3a;
+}
+
+/* Explicit Light choice also blocks the OS dark media query. */
+:root[data-theme="light"] { color-scheme: light; }
 
 * { box-sizing: border-box; }
 
@@ -82,12 +119,25 @@ header h1 { margin: 0; font-size: 18px; }
 }
 
 .actions button:hover { background: var(--hover-bg); }
-.actions button.primary { background: var(--blue); border-color: var(--blue); color: var(--on-accent); }
-.actions button.primary:hover { filter: brightness(1.1); background: var(--blue); }
-.actions button.green { background: var(--green); border-color: var(--green); color: var(--on-accent); }
-.actions button.green:hover { filter: brightness(1.1); background: var(--green); }
-.actions button.danger { color: var(--red); }
+.actions button.primary { background: var(--btn-blue); border-color: var(--btn-blue); color: var(--on-btn); }
+.actions button.primary:hover { filter: brightness(1.1); background: var(--btn-blue); }
+.actions button.green { background: var(--btn-green); border-color: var(--btn-green); color: var(--on-btn); }
+.actions button.green:hover { filter: brightness(1.1); background: var(--btn-green); }
+.actions button.amber { background: var(--btn-amber); border-color: var(--btn-amber); color: #202124; }
+.actions button.amber:hover { filter: brightness(1.1); background: var(--btn-amber); }
+.actions button.danger { color: var(--btn-red); }
 .actions button.danger:hover { background: var(--red-soft); }
+
+.actions .theme-select {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
 
 #table-wrap {
   margin: 16px 20px;
@@ -380,7 +430,7 @@ header h1 { margin: 0; font-size: 18px; }
 .filter-add-buttons button:hover,
 .json-actions button:hover { background: var(--hover-bg); }
 .filter-add-buttons button.primary,
-.json-actions button.primary { background: var(--blue); border-color: var(--blue); color: var(--on-accent); }
+.json-actions button.primary { background: var(--btn-blue); border-color: var(--btn-blue); color: var(--on-btn); }
 
 .json-details { margin-top: 10px; }
 .json-details summary {
