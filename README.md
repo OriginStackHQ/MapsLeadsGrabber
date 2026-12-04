@@ -59,6 +59,13 @@ Use the **Columns** menu above the table to show or hide any column (at least
 one column always stays visible). Exports still include every column,
 regardless of what the table is currently showing.
 
+### Theme
+
+The **theme** selector in the header switches between **Auto** (follows your
+operating system), **Light** and **Dark**. Your choice is remembered in the
+browser and shared with the Maps overlay, so the on-page panel switches to the
+same theme — open Maps tabs update as soon as you change it.
+
 ### Filter Builder
 
 Click **Open Dashboard**. Under the header sits the **Filter Builder**
