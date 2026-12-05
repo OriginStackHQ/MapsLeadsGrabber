@@ -352,6 +352,10 @@ header h1 { margin: 0; font-size: 18px; }
   background: var(--panel);
   color: var(--text);
 }
+/* min – max pair for the numeric "between" operator */
+.f-values { display: flex; align-items: center; gap: 6px; flex: 1; }
+.f-values .f-value { min-width: 80px; }
+.f-sep { color: var(--muted); font-weight: 600; }
 .f-remove {
   width: 26px;
   height: 26px;

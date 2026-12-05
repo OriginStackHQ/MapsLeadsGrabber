@@ -72,8 +72,9 @@ Click **Open Dashboard**. Under the header sits the **Filter Builder**
 ("pick a column + an operator, results and exports update live"):
 
 - **Match [AND|OR] of the following** — sets the top-group logic
-- Each row: column dropdown + operator dropdown + value input (value
-  input only for operators that need one) + remove (×)
+- Each row: column dropdown + operator dropdown + value input(s) + remove (×)
+- Numeric columns (rating, reviews, latitude, longitude, …) offer extra
+  operators, including **between** — a **min – max** pair of inputs
 - **+ Add Condition** / **+ Add Nested Group** — nested groups carry their
   own AND/OR dropdown, remove button and add buttons, so mixed logic like
   `(A AND B) OR C` is built by clicking
@@ -83,8 +84,17 @@ Click **Open Dashboard**. Under the header sits the **Filter Builder**
 - Incomplete rows (no column, or a value-operator with an empty value) are
   simply ignored — no errors
 
-**Operators (exactly these 8):** `isEmpty` `isNotEmpty` `contains`
-`doesNotContain` `equals` `notEquals` `isNull` `isNotNull`
+**Operators.** The dropdown adapts to the column:
+
+- Any column: `isEmpty` `isNotEmpty` `isNull` `isNotNull`
+- Text columns: `contains` `doesNotContain` `equals` `notEquals`
+- Numeric columns: `greaterThan` (`>`) `greaterOrEqual` (`≥`) `lessThan`
+  (`<`) `lessOrEqual` (`≤`) `between`
+
+`between` shows two inputs (min and max) and is inclusive — the order does
+not matter (`10`–`2` works like `2`–`10`). Numeric operators parse both
+sides as numbers, so `9 < 10` is true; a blank or non-numeric cell never
+matches them.
 
 ### Advanced: edit as JSON
 
@@ -94,7 +104,8 @@ JSON. Invalid JSON shows a short red error without breaking anything.
 
 The JSON is the same single structure the UI uses — a group is
 `{"logic": "and" | "or", "children": [...]}` and a condition is
-`{"field": "<column>", "op": "<operator>", "value": ...}`. There is no NOT
+`{"field": "<column>", "op": "<operator>", "value": ...}` (numeric
+`between` also takes `"value2"` for the max). There is no NOT
 node: negation comes from the four negative operators (`isNotEmpty`,
 `isNotNull`, `doesNotContain`, `notEquals`). Example: `(website isNotEmpty
 AND category contains 'tech') OR name equals 'Cozy Cafe'`:

@@ -51,6 +51,7 @@ let sortDir = 'asc'; // 'asc' | 'desc'
 let pageSize = 50; // rows per page
 let page = 1; // current page (1-based)
 const hiddenCols = new Set(); // column keys hidden via the column chooser
+let lastTypeSig = ''; // last column-type signature the builder was rendered with
 
 // ------------------------------------------------------------------
 // Load + live refresh
@@ -59,17 +60,20 @@ document.addEventListener('DOMContentLoaded', () => {
   Builder.init({
     mount: '#filter-builder',
     getColumns: () => collectColumns(allLeads),
+    getColumnTypes: columnTypes,
     state: loadSaved(),
     onChange: applyFilter,
   });
 
   chrome.storage.local.get('leads', (res) => {
     allLeads = (res && res.leads) || [];
+    syncBuilderTypes();
     render();
   });
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === 'local' && changes.leads) {
       allLeads = changes.leads.newValue || [];
+      syncBuilderTypes();
       render();
     }
   });
@@ -188,10 +192,18 @@ function prune(node) {
     return kids.length ? { logic: node.logic, children: kids } : null;
   }
   if (!node.field || !OPS[node.op]) return null;
-  if (OPS[node.op].needsValue && !node.value) return null;
+  const spec = OPS[node.op];
+  if (spec.needsValue && missing(node.value)) return null;
+  if (spec.needsValue2 && missing(node.value2)) return null;
   const out = { field: node.field, op: node.op };
-  if (OPS[node.op].needsValue) out.value = node.value;
+  if (spec.needsValue) out.value = node.value;
+  if (spec.needsValue2) out.value2 = node.value2;
   return out;
+}
+
+/** True for a missing/blank value (but not 0 / false, which are valid). */
+function missing(v) {
+  return v == null || String(v).trim() === '';
 }
 
 function applyJson() {
@@ -238,6 +250,41 @@ function collectColumns(rows) {
     if (!cols.includes(f)) cols.push(f);
   }
   return cols.length ? cols : PREFERRED_FIELDS;
+}
+
+/**
+ * Guess each column's type from the loaded leads: a column is "number" when
+ * every non-empty value parses as a plain number. Used to offer numeric
+ * (>, >=, <, <=, between) operators only where they make sense.
+ */
+function columnTypes() {
+  const types = {};
+  for (const col of collectColumns(allLeads)) {
+    let seen = 0;
+    let numeric = 0;
+    for (const r of allLeads) {
+      const v = r[col];
+      if (v == null) continue;
+      const s = String(v).trim();
+      if (s === '') continue;
+      seen++;
+      if (s.length <= 15 && Number.isFinite(Number(s))) numeric++;
+    }
+    types[col] = seen > 0 && numeric === seen ? 'number' : 'text';
+  }
+  return types;
+}
+
+/**
+ * Re-render the Filter Builder only when the column-type map actually changes
+ * (e.g. when the first batch of leads arrives), so numeric operators appear
+ * without clobbering the builder on every scrape update.
+ */
+function syncBuilderTypes() {
+  const sig = JSON.stringify(columnTypes());
+  if (sig === lastTypeSig) return;
+  lastTypeSig = sig;
+  Builder.reRender();
 }
 
 /** Human-friendly header label for a column key. */

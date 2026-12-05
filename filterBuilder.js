@@ -12,9 +12,27 @@
 
   let state = null;
   let mountEl = null;
-  let opts = null; // { getColumns, onChange }
+  let opts = null; // { getColumns, getColumnTypes, onChange }
+  let curTypes = {}; // column -> 'number' | 'text', refreshed each render
 
   const OPS = global.FilterEngine.OPS;
+
+  // Friendly labels for the operator dropdown (values stay the op keys).
+  const OP_LABELS = {
+    isEmpty: 'is empty',
+    isNotEmpty: 'is not empty',
+    isNull: 'is null',
+    isNotNull: 'is not null',
+    contains: 'contains',
+    doesNotContain: 'does not contain',
+    equals: 'equals',
+    notEquals: 'not equals',
+    greaterThan: '>',
+    greaterOrEqual: '≥',
+    lessThan: '<',
+    lessOrEqual: '≤',
+    between: 'between',
+  };
 
   function el(tag, cls) {
     const e = document.createElement(tag);
@@ -41,6 +59,26 @@
     return { field: cols[0] || '', op: 'isNotEmpty', value: '' };
   }
 
+  /** Is the given column numeric (per the dashboard's type map)? */
+  function isNumericCol(col) {
+    return curTypes[col] === 'number';
+  }
+
+  /**
+   * Operators to offer for a column: "any" ops always, plus "text" ops for
+   * text columns or "number" ops for numeric ones. The node's current op is
+   * always kept so a saved filter never loses its operator.
+   */
+  function opsFor(col, currentOp) {
+    const numeric = isNumericCol(col);
+    return Object.keys(OPS).filter((op) => {
+      if (op === currentOp) return true;
+      const kind = OPS[op].kind || 'text';
+      if (kind === 'any') return true;
+      return numeric ? kind === 'number' : kind === 'text';
+    });
+  }
+
   /** Any change: re-render (structural ones) and tell the dashboard. */
   function changed(structural = true) {
     if (structural) render();
@@ -49,6 +87,7 @@
 
   function render() {
     if (!mountEl || !state) return;
+    curTypes = (opts && opts.getColumnTypes && opts.getColumnTypes()) || {};
     mountEl.innerHTML = '';
     mountEl.appendChild(renderNode(state, null, 0));
   }
@@ -113,37 +152,70 @@
       fsel.appendChild(o);
     });
     fsel.value = node.field;
-    fsel.addEventListener('change', () => { node.field = fsel.value; changed(); });
+    fsel.addEventListener('change', () => {
+      node.field = fsel.value;
+      // Switching to a column of a different type invalidates a text/number op.
+      const kind = OPS[node.op].kind || 'text';
+      const numeric = isNumericCol(node.field);
+      if (kind !== 'any' && numeric !== (kind === 'number')) {
+        node.op = numeric ? 'between' : 'contains';
+        node.value = '';
+        node.value2 = '';
+      }
+      changed();
+    });
     row.appendChild(fsel);
 
     // operator (list read from the engine - single source of truth)
     const osel = el('select', 'f-op');
-    Object.keys(OPS).forEach((op) => {
+    opsFor(node.field, node.op).forEach((op) => {
       const o = el('option');
       o.value = op;
-      o.textContent = op;
+      o.textContent = OP_LABELS[op] || op;
       osel.appendChild(o);
     });
     osel.value = node.op;
     row.appendChild(osel);
 
-    // value (only shown for value operators; debounced, no re-render on typing)
-    const vin = el('input', 'f-value');
-    vin.type = 'text';
-    vin.placeholder = 'value';
-    vin.value = node.value || '';
-    const syncValue = () => {
-      vin.style.display = OPS[node.op].needsValue ? '' : 'none';
-    };
-    syncValue();
-    vin.addEventListener('input', debounce(() => { node.value = vin.value; changed(false); }, 250));
-    row.appendChild(vin);
+    // value input(s): one normally, two (min/max) for "between".
+    const spec = OPS[node.op];
+    if (spec.needsValue) {
+      const wrap = el('span', 'f-values');
+      wrap.appendChild(valueInput(node, 'value', spec.needsValue2 ? 'min' : 'value'));
+      if (spec.needsValue2) {
+        const sep = el('span', 'f-sep');
+        sep.textContent = '–';
+        wrap.appendChild(sep);
+        wrap.appendChild(valueInput(node, 'value2', 'max'));
+      }
+      row.appendChild(wrap);
+    }
 
-    osel.addEventListener('change', () => { node.op = osel.value; syncValue(); changed(); });
+    osel.addEventListener('change', () => {
+      const prevKind = OPS[node.op].kind || 'text';
+      node.op = osel.value;
+      const nextKind = OPS[node.op].kind || 'text';
+      // Clear values when the value shape changes (text <-> number).
+      if (prevKind !== nextKind) {
+        node.value = '';
+        node.value2 = '';
+      }
+      changed();
+    });
 
     row.appendChild(removeBtn(() => { parent.children.splice(index, 1); changed(); }));
     line.appendChild(row);
     return line;
+  }
+
+  /** A debounced text input bound to node[key] ("value" or "value2"). */
+  function valueInput(node, key, placeholder) {
+    const vin = el('input', 'f-value');
+    vin.type = 'text';
+    vin.placeholder = placeholder;
+    vin.value = node[key] || '';
+    vin.addEventListener('input', debounce(() => { node[key] = vin.value; changed(false); }, 250));
+    return vin;
   }
 
   function logicSelect(node) {
@@ -178,7 +250,11 @@
 
   function init(config) {
     mountEl = typeof config.mount === 'string' ? document.querySelector(config.mount) : config.mount;
-    opts = { getColumns: config.getColumns || (() => []), onChange: config.onChange || (() => {}) };
+    opts = {
+      getColumns: config.getColumns || (() => []),
+      getColumnTypes: config.getColumnTypes || null,
+      onChange: config.onChange || (() => {}),
+    };
     state = config.state || { logic: 'and', children: [newCond()] };
     render();
   }
