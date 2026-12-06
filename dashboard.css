@@ -83,6 +83,25 @@ body {
   color: var(--text);
 }
 
+/* --- shared polish: smooth transitions + accessible focus rings --- */
+button,
+select,
+input,
+textarea,
+summary {
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease,
+    filter 0.15s ease, box-shadow 0.15s ease;
+}
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+
 header {
   position: sticky;
   top: 0;
@@ -100,6 +119,9 @@ header {
 header h1 { margin: 0; font-size: 18px; }
 .sub { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
 
+header .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+header .brand img { border-radius: 7px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18); }
+
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -110,7 +132,7 @@ header h1 { margin: 0; font-size: 18px; }
 .actions button {
   padding: 8px 14px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--panel);
   color: var(--text);
   font: inherit;
@@ -131,7 +153,7 @@ header h1 { margin: 0; font-size: 18px; }
 .actions .theme-select {
   padding: 8px 10px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--panel);
   color: var(--text);
   font: inherit;
@@ -220,9 +242,13 @@ header h1 { margin: 0; font-size: 18px; }
   background: var(--table-head);
   border-bottom: 2px solid var(--border);
   text-align: left;
-  padding: 8px 10px;
+  padding: 9px 10px;
   white-space: nowrap;
-  font-weight: 600;
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
 #leads-table thead th.sortable { cursor: pointer; user-select: none; }
@@ -238,6 +264,7 @@ header h1 { margin: 0; font-size: 18px; }
   overflow-wrap: anywhere;
 }
 
+#leads-table tbody tr { transition: background 0.12s ease; }
 #leads-table tbody tr:nth-child(even) { background: var(--row-alt); }
 #leads-table tbody tr:hover { background: var(--row-hover); }
 
@@ -245,10 +272,13 @@ header h1 { margin: 0; font-size: 18px; }
 #leads-table td a:hover { text-decoration: underline; }
 
 .empty {
-  padding: 48px 20px;
+  padding: 56px 20px;
   text-align: center;
   color: var(--muted);
 }
+.empty img { display: block; margin: 0 auto 14px; opacity: 0.55; }
+.empty b { display: block; margin-bottom: 4px; font-size: 15px; color: var(--text); }
+.empty span { font-size: 13px; line-height: 1.6; }
 
 /* --- pager --- */
 .pager {
@@ -295,18 +325,29 @@ header h1 { margin: 0; font-size: 18px; }
   border-radius: 8px;
 }
 
-.filterbar-head { display: flex; align-items: center; }
+.filterbar-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .filterbar-head b { font-size: 13px; }
-.filter-hint { color: var(--muted); font-size: 12px; margin-left: 8px; }
+.filter-hint { color: var(--muted); font-size: 12px; }
 .filterbar-head #search {
   margin-left: auto;
-  padding: 6px 10px;
+  flex: 1 1 220px;
+  max-width: 320px;
+  padding: 7px 12px;
   border: 1px solid var(--border);
-  border-radius: 6px;
-  min-width: 200px;
+  border-radius: 8px;
   font: inherit;
   background: var(--panel);
   color: var(--text);
+}
+.filterbar-head #search:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px var(--blue-soft);
 }
 
 /* --- Filter Builder --- */
@@ -449,3 +490,13 @@ header h1 { margin: 0; font-size: 18px; }
 .filter-status { margin: 8px 0 0; font-size: 12px; }
 .filter-status.ok { color: var(--green); }
 .filter-status.err { color: var(--red); }
+
+/* --- narrow screens: keep the toolbar usable --- */
+@media (max-width: 720px) {
+  .filter-hint { display: none; }
+  .filterbar-head #search { max-width: none; }
+  #table-wrap,
+  .filterbar { margin-left: 10px; margin-right: 10px; }
+  .actions button,
+  .actions .theme-select { padding: 7px 10px; }
+}

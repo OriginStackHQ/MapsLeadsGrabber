@@ -24,6 +24,10 @@
   // ---------------------------------------------------------------
   const leads = [];
   const seen = new Set();
+  // Capturing is OFF until "Start Auto Extract" is pressed. Maps fires a
+  // search/batch request on every search, so without this gate merely
+  // browsing Maps would add leads without the user starting a scrape.
+  let running = false;
 
   // Page-load policy: unless "Keep previous leads" is ticked, every Maps
   // page load starts a fresh session and the previous scrape is wiped.
@@ -76,6 +80,7 @@
 
   window.addEventListener('message', (ev) => {
     if (ev.source !== window) return;
+    if (!running) return; // ignore Maps' own search traffic until Start is pressed
     if (ev.data && ev.data.type === 'mlg-leads') {
       try {
         const batch = JSON.parse(ev.data.data);
@@ -234,7 +239,6 @@
   // 4. Auto-extract: scroll the results feed so Maps loads every batch
   // ---------------------------------------------------------------
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  let running = false;
 
   async function waitFor(selector, timeout = 15000) {
     const t0 = Date.now();

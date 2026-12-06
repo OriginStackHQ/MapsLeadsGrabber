@@ -9,7 +9,9 @@ business listings and exports them to CSV / Excel (XLSX) / JSON.
 - **Dashboard page** — table view with search filter, live-updating while
   you scrape, and one-click CSV / Excel exports.
 - Works with any search on Google Maps (e.g. `coffee shops in New York`).
-- Auto-scrolls the results feed and captures every batch of listings.
+- **Captures only while you run it** — press **Start Auto Extract** to
+  auto-scroll the results feed and capture every batch of listings; just
+  browsing or searching Maps on its own adds nothing.
 - Deduplicates by Place ID and tags each lead with its **Search term**, so
   several searches can build one list.
 
