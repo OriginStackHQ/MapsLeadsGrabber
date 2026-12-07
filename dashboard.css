@@ -359,12 +359,13 @@ header .brand img { border-radius: 7px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18
 .group-bar {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   margin: 4px 0;
 }
 .group-bar.top { font-weight: 600; }
 
-.cond-line { margin: 4px 0 4px 6px; }
+.cond-line { margin: 5px 0 5px 6px; }
 .cond-row {
   display: flex;
   gap: 6px;
@@ -372,39 +373,45 @@ header .brand img { border-radius: 7px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18
   flex-wrap: wrap;
 }
 .f-field,
-.f-op {
-  padding: 6px 8px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  font: inherit;
-  font-size: 13px;
-  background: var(--panel);
-}
-.f-field { min-width: 140px; }
-.f-op { min-width: 130px; }
+.f-op,
 .f-value {
-  flex: 1;
-  min-width: 120px;
-  padding: 6px 8px;
+  height: 32px;
+  padding: 0 9px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 7px;
   font: inherit;
   font-size: 13px;
   background: var(--panel);
   color: var(--text);
 }
+.f-field { min-width: 140px; }
+.f-op { min-width: 132px; }
+/* Value box: bounded width so it never stretches across the row. */
+.f-value {
+  flex: 0 1 auto;
+  width: 170px;
+  min-width: 120px;
+}
+.f-field:focus,
+.f-op:focus,
+.f-value:focus,
+.f-logic:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px var(--blue-soft);
+}
 /* min – max pair for the numeric "between" operator */
-.f-values { display: flex; align-items: center; gap: 6px; flex: 1; }
-.f-values .f-value { min-width: 80px; }
+.f-values { display: flex; align-items: center; gap: 6px; flex: 0 1 auto; }
+.f-values .f-value { width: 104px; min-width: 84px; }
 .f-sep { color: var(--muted); font-weight: 600; }
 .f-remove {
-  width: 26px;
-  height: 26px;
+  width: 30px;
+  height: 30px;
   border: none;
-  border-radius: 6px;
+  border-radius: 7px;
   background: transparent;
   color: var(--red);
-  font-size: 16px;
+  font-size: 17px;
   line-height: 1;
   cursor: pointer;
 }

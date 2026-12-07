@@ -29,21 +29,6 @@ const THEME_KEY = 'mapsLeadGrabber.theme';
 const { OPS, validateFilter, filterData } = window.FilterEngine;
 const Builder = window.FilterBuilder;
 
-// Example: (website isEmpty AND name isNotEmpty) OR category equals 'tech'
-const EXAMPLE_STATE = {
-  logic: 'or',
-  children: [
-    {
-      logic: 'and',
-      children: [
-        { field: 'website', op: 'isEmpty' },
-        { field: 'name', op: 'isNotEmpty' },
-      ],
-    },
-    { field: 'category', op: 'equals', value: 'tech' },
-  ],
-};
-
 let allLeads = [];
 let activeFilter = null;
 let sortCol = null; // column key currently sorted, or null
@@ -158,7 +143,7 @@ function loadSaved() {
 
 // ------------------------------------------------------------------
 // Filter application: prune -> build -> text -> status -> render
-// Called by every action: UI change, Apply JSON, Example, Clear.
+// Called by every action: UI change, Apply JSON, Clear.
 // ------------------------------------------------------------------
 function applyFilter() {
   let active = null;
@@ -221,11 +206,6 @@ function applyJson() {
 
 function clearFilter() {
   Builder.setState({ logic: 'and', children: [Builder.newCond()] });
-  applyFilter();
-}
-
-function loadExample() {
-  Builder.setState(JSON.parse(JSON.stringify(EXAMPLE_STATE)));
   applyFilter();
 }
 
@@ -531,7 +511,6 @@ function bindActions() {
     render();
   });
 
-  document.getElementById('example-filter').addEventListener('click', loadExample);
   document.getElementById('clear-filter').addEventListener('click', clearFilter);
   document.getElementById('apply-json').addEventListener('click', applyJson);
 

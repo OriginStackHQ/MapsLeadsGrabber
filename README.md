@@ -80,7 +80,6 @@ Click **Open Dashboard**. Under the header sits the **Filter Builder**
 - **+ Add Condition** / **+ Add Nested Group** — nested groups carry their
   own AND/OR dropdown, remove button and add buttons, so mixed logic like
   `(A AND B) OR C` is built by clicking
-- **Example** loads `(website isEmpty AND name isNotEmpty) OR category equals 'tech'`
 - **Clear Filter** resets and shows all rows
 - Every change applies live to the table **and to all exports**
 - Incomplete rows (no column, or a value-operator with an empty value) are
