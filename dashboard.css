@@ -161,6 +161,122 @@ header .brand img { border-radius: 7px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18
   cursor: pointer;
 }
 
+/* --- bulk actions bar (shown when rows are selected) --- */
+.bulk-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 9px 20px;
+  background: var(--blue-soft);
+  border-bottom: 1px solid var(--border);
+}
+.bulk-count { font-size: 13px; font-weight: 700; color: var(--text); }
+.bulk-clear {
+  padding: 2px 4px;
+  border: none;
+  background: transparent;
+  color: var(--blue);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.bulk-clear:hover { text-decoration: underline; }
+.bulk-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.bulk-menu { position: relative; font-size: 13px; }
+.bulk-menu summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+  font-weight: 600;
+}
+.bulk-menu summary::-webkit-details-marker { display: none; }
+.bulk-menu summary:hover { background: var(--hover-bg); }
+.bulk-menu[open] summary { border-color: var(--blue); color: var(--blue); }
+.bulk-menu-body {
+  position: absolute;
+  right: 0;
+  z-index: 30;
+  margin-top: 6px;
+  min-width: 190px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.bulk-menu-body input {
+  padding: 6px 9px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font: inherit;
+  background: var(--panel);
+  color: var(--text);
+}
+.bulk-menu-body button {
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.bulk-menu-body button:hover { background: var(--hover-bg); }
+.bulk-menu-buttons { display: flex; gap: 6px; }
+.bulk-menu-buttons button { flex: 1; text-align: center; }
+.bulk-menu-body button.primary {
+  background: var(--btn-blue);
+  border-color: var(--btn-blue);
+  color: var(--on-btn);
+}
+
+#bulk-delete {
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--btn-red);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+#bulk-delete:hover { background: var(--red-soft); }
+
+/* --- selection checkbox column --- */
+.col-select { width: 34px; text-align: center; }
+#leads-table thead th.col-select { padding-left: 0; padding-right: 0; }
+.col-select input { cursor: pointer; vertical-align: middle; }
+
+/* --- tag chips --- */
+.tag-chip {
+  display: inline-block;
+  margin: 1px 4px 1px 0;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 #table-wrap {
   margin: 16px 20px;
   border: 1px solid var(--border);

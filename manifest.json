@@ -24,7 +24,7 @@
     "service_worker": "bg.js"
   },
 
-  "permissions": ["storage"],
+  "permissions": ["storage", "clipboardWrite"],
 
   "content_scripts": [
     {
@@ -50,7 +50,7 @@
         "https://www.google.ie/maps/*",
         "https://www.google.co.nz/maps/*"
       ],
-      "js": ["content.js"],
+      "js": ["leadStore.js", "content.js"],
       "run_at": "document_start"
     }
   ],

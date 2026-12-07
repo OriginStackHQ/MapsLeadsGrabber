@@ -22,12 +22,14 @@ const PREFERRED_FIELDS = [
   'latitude',
   'longitude',
   'hours',
+  'tags',
 ];
 const FILTER_KEY = 'mapsLeadGrabber.filter';
 const THEME_KEY = 'mapsLeadGrabber.theme';
 
 const { OPS, validateFilter, filterData } = window.FilterEngine;
 const Builder = window.FilterBuilder;
+const LeadStore = window.LeadStore;
 
 let allLeads = [];
 let activeFilter = null;
@@ -37,6 +39,8 @@ let pageSize = 50; // rows per page
 let page = 1; // current page (1-based)
 const hiddenCols = new Set(); // column keys hidden via the column chooser
 let lastTypeSig = ''; // last column-type signature the builder was rendered with
+const selected = new Set(); // dedupe keys of checked rows (bulk actions)
+let currentFiltered = []; // filtered + sorted rows from the last render
 
 // ------------------------------------------------------------------
 // Load + live refresh
@@ -50,14 +54,14 @@ document.addEventListener('DOMContentLoaded', () => {
     onChange: applyFilter,
   });
 
-  chrome.storage.local.get('leads', (res) => {
-    allLeads = (res && res.leads) || [];
+  LeadStore.read().then((rows) => {
+    allLeads = rows;
     syncBuilderTypes();
     render();
   });
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === 'local' && changes.leads) {
-      allLeads = changes.leads.newValue || [];
+      allLeads = (changes.leads.newValue || []).map(LeadStore.normalize);
       syncBuilderTypes();
       render();
     }
@@ -368,9 +372,16 @@ function render() {
   const visibleCols = cols.filter((c) => !hiddenCols.has(c));
   const shown = visibleCols.length ? visibleCols : cols;
 
+  currentFiltered = all;
+  if (selected.size) {
+    const live = new Set(allLeads.map(rowKey));
+    for (const k of [...selected]) if (!live.has(k)) selected.delete(k);
+  }
+
   const head = document.getElementById('table-head');
   head.innerHTML = '';
   const hr = document.createElement('tr');
+  hr.appendChild(selectAllCell(all));
   for (const c of shown) {
     const th = document.createElement('th');
     th.textContent = colLabel(c);
@@ -405,9 +416,19 @@ function render() {
   body.innerHTML = '';
   for (const r of rows) {
     const tr = document.createElement('tr');
+    tr.appendChild(selectCell(r));
     for (const c of shown) {
       const td = document.createElement('td');
-      td.textContent = r[c] == null ? '' : String(r[c]);
+      if (c === 'tags') {
+        for (const t of tagsOf(r[c])) {
+          const chip = document.createElement('span');
+          chip.className = 'tag-chip';
+          chip.textContent = t;
+          td.appendChild(chip);
+        }
+      } else {
+        td.textContent = r[c] == null ? '' : String(r[c]);
+      }
       tr.appendChild(td);
     }
     const td = document.createElement('td');
@@ -432,6 +453,92 @@ function render() {
   document.getElementById('page-info').textContent = `Page ${page} of ${totalPages}`;
   document.getElementById('page-prev').disabled = page <= 1;
   document.getElementById('page-next').disabled = page >= totalPages;
+
+  refreshSelectionUI();
+}
+
+// ------------------------------------------------------------------
+// Selection helpers (bulk actions)
+// ------------------------------------------------------------------
+function rowKey(r) {
+  return LeadStore.key(r);
+}
+
+/** Selected leads, resolved against the full list (order preserved). */
+function selectedLeads() {
+  return allLeads.filter((r) => selected.has(rowKey(r)));
+}
+
+/** Tags of a lead, tolerating a legacy comma-joined string. */
+function tagsOf(v) {
+  if (Array.isArray(v)) return v;
+  return v ? String(v).split(',').map((s) => s.trim()).filter(Boolean) : [];
+}
+
+/** Header cell holding the select-all checkbox. */
+function selectAllCell(viewRows) {
+  const th = document.createElement('th');
+  th.className = 'col-select';
+  const cb = document.createElement('input');
+  cb.type = 'checkbox';
+  cb.id = 'select-all';
+  cb.title = 'Select all filtered rows';
+  cb.disabled = viewRows.length === 0;
+  cb.addEventListener('change', () => {
+    if (cb.checked) viewRows.forEach((r) => selected.add(rowKey(r)));
+    else viewRows.forEach((r) => selected.delete(rowKey(r)));
+    render();
+  });
+  th.appendChild(cb);
+  return th;
+}
+
+/** Row cell holding a single row's checkbox. */
+function selectCell(r) {
+  const td = document.createElement('td');
+  td.className = 'col-select';
+  const cb = document.createElement('input');
+  cb.type = 'checkbox';
+  cb.checked = selected.has(rowKey(r));
+  cb.addEventListener('change', () => {
+    if (cb.checked) selected.add(rowKey(r));
+    else selected.delete(rowKey(r));
+    refreshSelectionUI();
+  });
+  td.appendChild(cb);
+  return td;
+}
+
+/** Sync the select-all box, the bulk bar and the tag suggestions. */
+function refreshSelectionUI() {
+  const viewKeys = currentFiltered.map(rowKey);
+  const inView = viewKeys.filter((k) => selected.has(k)).length;
+  const sa = document.getElementById('select-all');
+  if (sa) {
+    sa.checked = viewKeys.length > 0 && inView === viewKeys.length;
+    sa.indeterminate = inView > 0 && inView < viewKeys.length;
+  }
+
+  const bar = document.getElementById('bulk-bar');
+  if (bar) bar.hidden = selected.size === 0;
+  const count = document.getElementById('bulk-count');
+  if (count) count.textContent = `${selected.size} selected`;
+
+  const dl = document.getElementById('bulk-tag-list');
+  if (dl) {
+    const tags = new Set();
+    for (const r of allLeads) for (const t of tagsOf(r.tags)) tags.add(t);
+    dl.innerHTML = '';
+    for (const t of [...tags].sort((a, b) => a.localeCompare(b))) {
+      const o = document.createElement('option');
+      o.value = t;
+      dl.appendChild(o);
+    }
+  }
+}
+
+function closeBulkMenus() {
+  document.querySelectorAll('#bulk-bar details[open]').forEach((d) => d.removeAttribute('open'));
 }
 
 // ------------------------------------------------------------------
@@ -445,8 +552,15 @@ function stamp() {
   )}`;
 }
 
+/** Cell text for CSV/XLSX: arrays join with "; ". */
+function cellText(v) {
+  if (v == null) return '';
+  if (Array.isArray(v)) return v.join('; ');
+  return String(v);
+}
+
 function makeCSV(rows, cols) {
-  const esc = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+  const esc = (v) => `"${cellText(v).replace(/"/g, '""')}"`;
   const lines = [cols.map(esc).join(',')];
   for (const r of rows) lines.push(cols.map((c) => esc(r[c])).join(','));
   return '\uFEFF' + lines.join('\r\n');
@@ -467,14 +581,14 @@ function download(filename, text, mime) {
 function makeSheet(rows, cols) {
   const data = rows.map((r) => {
     const o = {};
-    for (const c of cols) o[c] = r[c] == null ? '' : String(r[c]);
+    for (const c of cols) o[c] = cellText(r[c]);
     return o;
   });
   const sheet = XLSX.utils.json_to_sheet(data, { header: cols });
   sheet['!cols'] = cols.map((c) => ({
     wch: Math.min(
       45,
-      Math.max(c.length + 2, ...rows.slice(0, 120).map((r) => String(r[c] || '').length + 2))
+      Math.max(c.length + 2, ...rows.slice(0, 120).map((r) => cellText(r[c]).length + 2))
     ),
   }));
   return sheet;
@@ -514,6 +628,87 @@ function bindActions() {
   document.getElementById('clear-filter').addEventListener('click', clearFilter);
   document.getElementById('apply-json').addEventListener('click', applyJson);
 
+  // --- bulk actions (act on the selected rows) ---
+  document.getElementById('bulk-clear').addEventListener('click', () => {
+    selected.clear();
+    render();
+  });
+
+  document.getElementById('bulk-delete').addEventListener('click', () => {
+    if (!selected.size) return;
+    if (!confirm(`Delete ${selected.size} selected lead(s)? This cannot be undone.`)) return;
+    const keys = [...selected];
+    selected.clear();
+    closeBulkMenus();
+    LeadStore.remove(keys); // storage.onChanged re-renders
+  });
+
+  const applyTag = (add) => {
+    const input = document.getElementById('bulk-tag-input');
+    const tag = (input.value || '').trim();
+    if (!tag || !selected.size) return;
+    closeBulkMenus();
+    LeadStore.patch([...selected], (lead) => {
+      const tags = tagsOf(lead.tags);
+      const i = tags.findIndex((t) => t.toLowerCase() === tag.toLowerCase());
+      if (add) {
+        if (i === -1) tags.push(tag);
+      } else if (i !== -1) {
+        tags.splice(i, 1);
+      }
+      lead.tags = tags;
+    });
+    input.value = '';
+  };
+  document.getElementById('bulk-tag-add').addEventListener('click', () => applyTag(true));
+  document.getElementById('bulk-tag-remove').addEventListener('click', () => applyTag(false));
+
+  document.getElementById('bulk-export-csv').addEventListener('click', () => {
+    const rows = selectedLeads();
+    if (!rows.length) return;
+    closeBulkMenus();
+    download(`maps-leads-selected-${stamp()}.csv`, makeCSV(rows, collectColumns(rows)), 'text/csv');
+  });
+  document.getElementById('bulk-export-xlsx').addEventListener('click', () => {
+    const rows = selectedLeads();
+    if (!rows.length) return;
+    closeBulkMenus();
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, makeSheet(rows, collectColumns(rows)), 'Leads');
+    XLSX.writeFile(wb, `maps-leads-selected-${stamp()}.xlsx`);
+  });
+  document.getElementById('bulk-export-json').addEventListener('click', () => {
+    const rows = selectedLeads();
+    if (!rows.length) return;
+    closeBulkMenus();
+    download(`maps-leads-selected-${stamp()}.json`, JSON.stringify(rows, null, 2), 'application/json');
+  });
+
+  const copyField = (field) => {
+    const values = [
+      ...new Set(
+        selectedLeads()
+          .map((r) => String(r[field] == null ? '' : r[field]).trim())
+          .filter(Boolean)
+      ),
+    ];
+    closeBulkMenus();
+    if (!values.length) {
+      setFilterStatus(`No ${field} values in the selection.`, 'err');
+      return;
+    }
+    if (!navigator.clipboard) {
+      setFilterStatus('Clipboard is unavailable.', 'err');
+      return;
+    }
+    navigator.clipboard.writeText(values.join('\n')).then(
+      () => setFilterStatus(`Copied ${values.length} ${field}(s).`, 'ok'),
+      () => setFilterStatus('Copy failed.', 'err')
+    );
+  };
+  document.getElementById('bulk-copy-phone').addEventListener('click', () => copyField('phone'));
+  document.getElementById('bulk-copy-website').addEventListener('click', () => copyField('website'));
+
   document.getElementById('export-csv').addEventListener('click', () => {
     const rows = filteredRows();
     if (!rows.length) return alert('Nothing to export.');
@@ -536,8 +731,9 @@ function bindActions() {
 
   document.getElementById('clear').addEventListener('click', () => {
     if (!confirm('Delete all captured leads?')) return;
+    selected.clear();
     allLeads = [];
-    chrome.storage.local.remove('leads');
+    LeadStore.setAll([]); // storage.onChanged keeps other tabs in sync
     // Full reset: search text + saved filter + builder all back to clean
     document.getElementById('search').value = '';
     clearFilter();

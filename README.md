@@ -38,7 +38,8 @@ All exporting lives in the **Dashboard**:
 - **Export JSON** — raw records
 
 Exports include exactly what the table shows: search text and any applied
-JSON filter are respected.
+filter are respected. With rows selected you can also export **just the
+selected rows** (CSV / Excel / JSON) from the bulk actions bar.
 
 ## Dashboard
 
@@ -67,6 +68,21 @@ The **theme** selector in the header switches between **Auto** (follows your
 operating system), **Light** and **Dark**. Your choice is remembered in the
 browser and shared with the Maps overlay, so the on-page panel switches to the
 same theme — open Maps tabs update as soon as you change it.
+
+### Bulk actions
+
+Tick a row's checkbox to start a selection; the header checkbox selects
+**every filtered row**, across all pages. A bar then appears above the table:
+
+- **Tag** — add or remove a tag on all selected leads (with suggestions
+  from tags already in use). Tags show as chips in the table and export.
+- **Export selected** — CSV / Excel / JSON of the selected rows only.
+- **Copy** — phones or websites of the selected rows to the clipboard
+  (newline-separated, duplicates removed).
+- **Delete** — remove the selected rows (asks first).
+
+The header Export buttons still export **everything** that matches the
+current search/filter.
 
 ### Filter Builder
 
@@ -167,6 +183,7 @@ The engine (`filterEngine.js`, pure logic, browser + Node) and the UI
 | `dashboard.html/css/js` | dashboard: table, filter builder, exports                                 |
 | `filterEngine.js`       | generic JSON filter engine (pure, Node + browser)                         |
 | `filterBuilder.js`      | interactive Filter Builder (recursive groups, two-way JSON sync)          |
+| `leadStore.js`          | shared read-merge-write store for `chrome.storage.local` leads            |
 | `bg.js`                 | service worker (toolbar icon opens dashboard)                             |
 | `lib/xlsx.full.min.js`  | SheetJS - real `.xlsx` export                                             |
 | `icons/`                | icon master (SVG + PNG) and the 16/32/48/128 set (blue map card, red pin) |

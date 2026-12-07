@@ -32,32 +32,32 @@
   // Page-load policy: unless "Keep previous leads" is ticked, every Maps
   // page load starts a fresh session and the previous scrape is wiped.
   // With it ticked, stored leads come back into memory (dedupe set
-  // included), so several searches can build one list - the dashboard
-  // reads the same storage. Captures are saved only after this step
-  // finishes (the "loaded" guard), so kept rows can never be overwritten
-  // mid-load.
+  // included), so several searches can build one list. All writes go
+  // through LeadStore (a read-merge-write), so we never clobber edits the
+  // dashboard made - captures wait for this step (the "loaded" guard).
   let loaded = false;
   chrome.storage.local.get('keepLeads', (setting) => {
     if (setting && setting.keepLeads === true) {
-      chrome.storage.local.get('leads', (res) => {
-        for (const lead of (res && res.leads) || []) addLead(lead, false);
+      LeadStore.read().then((stored) => {
+        syncFromStorage(stored);
         loaded = true;
         updateStatus();
       });
     } else {
-      chrome.storage.local.set({ leads: [] }, () => {
+      LeadStore.setAll([]).then(() => {
         loaded = true;
         updateStatus();
       });
     }
   });
 
-  function persist() {
-    chrome.storage.local.set({ leads });
-  }
-
-  function dedupeKey(lead) {
-    return lead.placeID || `${lead.name}|${lead.address}`;
+  // Mirror the stored list into memory + the dedupe set.
+  function syncFromStorage(stored) {
+    leads.length = 0;
+    for (const lead of stored || []) {
+      leads.push(lead);
+      seen.add(LeadStore.key(lead));
+    }
   }
 
   // The term currently searched, from /maps/search/<term>/ in the URL
@@ -67,15 +67,15 @@
     return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : '';
   }
 
-  function addLead(lead, save = true) {
-    if (!lead || (!lead.name && !lead.phone && !lead.website)) return false;
-    const key = dedupeKey(lead);
-    if (seen.has(key)) return false;
+  // Returns the lead when it is new (and should be saved), else null.
+  function addLead(lead) {
+    if (!lead || (!lead.name && !lead.phone && !lead.website)) return null;
+    const key = LeadStore.key(lead);
+    if (seen.has(key)) return null;
     seen.add(key);
-    if (save) lead.searchTerm = currentSearchTerm();
+    lead.searchTerm = currentSearchTerm();
     leads.push(lead);
-    if (save && loaded) persist();
-    return true;
+    return lead;
   }
 
   window.addEventListener('message', (ev) => {
@@ -84,10 +84,13 @@
     if (ev.data && ev.data.type === 'mlg-leads') {
       try {
         const batch = JSON.parse(ev.data.data);
-        let added = 0;
-        for (const lead of batch) if (addLead(lead)) added++;
-        if (added && loaded) {
-          persist();
+        const added = [];
+        for (const lead of batch) {
+          const fresh = addLead(lead);
+          if (fresh) added.push(fresh);
+        }
+        if (added.length && loaded) {
+          LeadStore.merge(added);
           updateStatus();
         }
       } catch (e) {
@@ -221,7 +224,7 @@
     document.getElementById('mlg-clear').addEventListener('click', () => {
       leads.length = 0;
       seen.clear();
-      chrome.storage.local.remove('leads');
+      LeadStore.setAll([]);
       updateStatus();
     });
 
@@ -317,10 +320,16 @@
   // ---------------------------------------------------------------
   // 5. Boot
   // ---------------------------------------------------------------
-  // Keep the overlay in step with the dashboard's theme selector.
+  // Keep the overlay in step with the dashboard's theme selector, and
+  // reflect dashboard edits (delete / tag) or Clear in the panel count.
   chrome.storage.local.get('theme', (res) => applyPanelTheme(res && res.theme));
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === 'local' && changes.theme) applyPanelTheme(changes.theme.newValue);
+    if (area !== 'local') return;
+    if (changes.theme) applyPanelTheme(changes.theme.newValue);
+    if (changes.leads) {
+      syncFromStorage(changes.leads.newValue);
+      if (loaded) updateStatus();
+    }
   });
 
   if (document.readyState === 'loading') {

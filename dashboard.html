@@ -9,6 +9,7 @@
   <link href="dashboard.css" rel="stylesheet" />
   <script src="filterEngine.js"></script>
   <script src="filterBuilder.js"></script>
+  <script src="leadStore.js"></script>
   <script src="lib/xlsx.full.min.js"></script>
   <script src="dashboard.js" defer></script>
 </head>
@@ -34,6 +35,44 @@
       <button id="clear" class="danger">Clear All</button>
     </div>
   </header>
+
+  <div id="bulk-bar" class="bulk-bar" hidden>
+    <span id="bulk-count" class="bulk-count">0 selected</span>
+    <button id="bulk-clear" class="bulk-clear" type="button">Clear</button>
+
+    <div class="bulk-actions">
+      <details class="bulk-menu" id="bulk-tag-menu">
+        <summary>Tag &#9662;</summary>
+        <div class="bulk-menu-body">
+          <input id="bulk-tag-input" type="text" list="bulk-tag-list" placeholder="tag name" />
+          <datalist id="bulk-tag-list"></datalist>
+          <div class="bulk-menu-buttons">
+            <button id="bulk-tag-add" class="primary" type="button">Add</button>
+            <button id="bulk-tag-remove" type="button">Remove</button>
+          </div>
+        </div>
+      </details>
+
+      <details class="bulk-menu" id="bulk-export-menu">
+        <summary>Export selected &#9662;</summary>
+        <div class="bulk-menu-body">
+          <button id="bulk-export-csv" type="button">CSV</button>
+          <button id="bulk-export-xlsx" type="button">Excel (.xlsx)</button>
+          <button id="bulk-export-json" type="button">JSON</button>
+        </div>
+      </details>
+
+      <details class="bulk-menu" id="bulk-copy-menu">
+        <summary>Copy &#9662;</summary>
+        <div class="bulk-menu-body">
+          <button id="bulk-copy-phone" type="button">Phones</button>
+          <button id="bulk-copy-website" type="button">Websites</button>
+        </div>
+      </details>
+
+      <button id="bulk-delete" class="danger" type="button">Delete</button>
+    </div>
+  </div>
 
   <section class="filterbar">
     <div class="filterbar-head">
