@@ -275,7 +275,3 @@ This scrapes publicly displayed Map listings for personal use. Respect
 Google's Terms of Service: use sensible pacing (built in), don't hammer
 results at massive scale, and follow your local data-protection laws
 (GDPR/CCPA) when processing business contact data.
-
-## License
-
-Released under the [MIT License](LICENSE).
