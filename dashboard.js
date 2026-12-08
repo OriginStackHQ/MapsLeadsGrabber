@@ -537,6 +537,13 @@ function refreshSelectionUI() {
   }
 }
 
+/** Close every open dropdown menu (Columns picker + the bulk menus). */
+function closeDropdowns() {
+  document
+    .querySelectorAll('.column-picker[open], .bulk-menu[open]')
+    .forEach((d) => d.removeAttribute('open'));
+}
+
 function closeBulkMenus() {
   document.querySelectorAll('#bulk-bar details[open]').forEach((d) => d.removeAttribute('open'));
 }
@@ -746,5 +753,17 @@ function bindActions() {
     // Full reset: search text + saved filter + builder all back to clean
     document.getElementById('search').value = '';
     clearFilter();
+  });
+
+  // --- dropdowns: any open menu closes on an outside click or Escape ---
+  // (a click on a <summary> is inside its own details, so the native
+  // toggle still works; opening one menu closes the others.)
+  document.addEventListener('click', (e) => {
+    document.querySelectorAll('.column-picker[open], .bulk-menu[open]').forEach((d) => {
+      if (!d.contains(e.target)) d.removeAttribute('open');
+    });
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeDropdowns();
   });
 }
