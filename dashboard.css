@@ -9,7 +9,7 @@
   --green: #188038;
   --red: #d93025;
   /* solid button colours - matched to the Maps overlay popup (content.js) */
-  --btn-blue: #4167b2;   /* popup "Clear" */
+  --btn-blue: #1a73e8;   /* popup "Clear" */
   --btn-green: #188038;  /* popup "Start Auto Extract" */
   --btn-amber: #f9ab00;  /* popup "Open Dashboard" */
   --btn-red: #d93025;    /* popup "Stop" */
@@ -33,7 +33,7 @@
     --blue: #8ab4f8;
     --green: #81c995;
     --red: #f28b82;
-    --btn-blue: #4167b2;
+    --btn-blue: #1a73e8;
     --btn-green: #1e8e3e;
     --btn-amber: #fbbc04;
     --btn-red: #e25444;
@@ -58,7 +58,7 @@
   --blue: #8ab4f8;
   --green: #81c995;
   --red: #f28b82;
-  --btn-blue: #4167b2;
+  --btn-blue: #1a73e8;
   --btn-green: #1e8e3e;
   --btn-amber: #fbbc04;
   --btn-red: #e25444;

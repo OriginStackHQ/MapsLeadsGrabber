@@ -113,7 +113,7 @@
       --p-green: #188038;            /* Start Auto Extract */
       --p-red: #d93025;              /* running / Stop */
       --p-amber: #f9ab00;            /* Open Dashboard */
-      --p-blue-btn: #4167b2;         /* Clear */
+      --p-blue-btn: #1a73e8;         /* Clear */
       --p-on-accent: #ffffff;        /* text on green/red/blue buttons */
       --p-on-accent-strong: #202124; /* text on the amber button */
       position: fixed; top: 70px; right: 12px; z-index: 2147483647;
