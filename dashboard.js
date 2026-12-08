@@ -638,15 +638,19 @@ function bindActions() {
     if (!selected.size) return;
     if (!confirm(`Delete ${selected.size} selected lead(s)? This cannot be undone.`)) return;
     const keys = [...selected];
+    const count = keys.length;
     selected.clear();
     closeBulkMenus();
-    LeadStore.remove(keys); // storage.onChanged re-renders
+    LeadStore.remove(keys).then(() =>
+      setFilterStatus(`Deleted ${count} lead(s).`, 'ok')
+    ); // storage.onChanged re-renders
   });
 
   const applyTag = (add) => {
     const input = document.getElementById('bulk-tag-input');
     const tag = (input.value || '').trim();
     if (!tag || !selected.size) return;
+    const count = selected.size;
     closeBulkMenus();
     LeadStore.patch([...selected], (lead) => {
       const tags = tagsOf(lead.tags);
@@ -657,6 +661,11 @@ function bindActions() {
         tags.splice(i, 1);
       }
       lead.tags = tags;
+    }).then(() => {
+      setFilterStatus(
+        `${add ? 'Added' : 'Removed'} tag "${tag}" on ${count} lead(s).`,
+        'ok'
+      );
     });
     input.value = '';
   };

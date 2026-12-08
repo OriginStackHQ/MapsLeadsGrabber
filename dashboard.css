@@ -76,6 +76,13 @@
 
 * { box-sizing: border-box; }
 
+/* The [hidden] attribute must win over layout display values (.bulk-bar,
+   .pager both use display:flex), otherwise a hidden element stays visible. */
+[hidden] { display: none !important; }
+
+/* A sticky header must not hide focused controls (WCAG 2.2 focus-not-obscured). */
+html { scroll-padding-top: 76px; }
+
 body {
   margin: 0;
   font: 14px/1.45 -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
@@ -116,11 +123,11 @@ header {
   border-bottom: 1px solid var(--border);
 }
 
-header h1 { margin: 0; font-size: 18px; }
+header h1 { margin: 0; font-size: 18px; letter-spacing: -0.01em; }
 .sub { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
 
 header .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
-header .brand img { border-radius: 7px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18); }
+header .brand img { border-radius: 7px; }
 
 .actions {
   display: flex;
@@ -171,7 +178,17 @@ header .brand img { border-radius: 7px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18
   background: var(--blue-soft);
   border-bottom: 1px solid var(--border);
 }
-.bulk-count { font-size: 13px; font-weight: 700; color: var(--text); }
+.bulk-count {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 11px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+}
 .bulk-clear {
   padding: 2px 4px;
   border: none;
@@ -285,6 +302,9 @@ header .brand img { border-radius: 7px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18
   overflow: hidden;
 }
 
+/* Keep wide tables from being clipped on narrow screens. */
+.table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
 /* --- column chooser --- */
 .table-toolbar {
   display: flex;
@@ -350,6 +370,7 @@ header .brand img { border-radius: 7px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18
   width: 100%;
   border-collapse: collapse;
   font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
 
 #leads-table thead th {
@@ -622,4 +643,16 @@ header .brand img { border-radius: 7px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18
   .filterbar { margin-left: 10px; margin-right: 10px; }
   .actions button,
   .actions .theme-select { padding: 7px 10px; }
+}
+
+/* --- motion: honour the user's reduced-motion setting --- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
 }
