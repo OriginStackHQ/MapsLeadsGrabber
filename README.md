@@ -192,7 +192,7 @@ The engine (`filterEngine.js`, pure logic, browser + Node) and the UI
 ## Install (Load unpacked)
 
 **Easiest way:** download
-[`MapsLeadsGrabber-v1.0.0.zip` from Releases](https://github.com/OriginStackHQ/MapsLeadsGrabber/releases/latest)
+[`MapsLeadsGrabber-v2.0.0.zip` from Releases](https://github.com/OriginStackHQ/MapsLeadsGrabber/releases/latest)
 and unzip it — then follow from step 3. Prefer git? Clone the repo and use
 its folder instead.
 
@@ -256,7 +256,7 @@ Everything logs to the browser console with a `[MLG]` prefix.
    filter box.
 2. Search on Maps, press **Start Auto Extract**, scroll a couple screens.
 3. You should see, in order:
-   - `[MLG] page.js v1.1.0 loaded on ...` — injector works
+   - `[MLG] page.js v2.0.0 loaded on ...` — injector works
    - `[MLG] search hit #1 POST /search?...` — network hooks work
    - `[MLG] payload parsed: found N listings ...` — parser works
 4. If a step is missing, that line tells you where the break is:

@@ -16,7 +16,7 @@
   let hits = 0; // throttle debug logging
 
   // A prefix the code (or content.js) can use to check the build is live.
-  if (DEBUG) console.log('[MLG] page.js v1.1.0 loaded on', location.href);
+  if (DEBUG) console.log('[MLG] page.js v2.0.0 loaded on', location.href);
 
   // ========================================================================
   // Network hooks
